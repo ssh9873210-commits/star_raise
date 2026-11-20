@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>별 키우기 대모험</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -166,6 +167,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance
 @media (prefers-reduced-motion:reduce){.node.next{animation:none}}
 </style>
 
+</head><body>
 <div id="scr-title" class="screen on">
   <canvas class="bgcv" id="titleBg"></canvas>
   <canvas id="titleHero"></canvas>
@@ -247,7 +249,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance
 /* ================= 설정 ================= */
 const ADMIN_PW = '8080';           // 관리자 모드 비밀번호
 const CLEAR_REWARD = 5, REPLAY_REWARD = 1, MAX_REPLAY = 3;
-const COST = {up:1, comet:2, fusion:2, expand:2, planet:8};
+const COST = {up:1, comet:2, fusion:2, expand:2, planet:7};
 
 /* ================= 유틸 ================= */
 const $ = s => document.querySelector(s);
@@ -307,7 +309,7 @@ const ENEMY={
   dust:{name:'먼지',atk:'tackle',sz:.6,hit:{k:'fog',n:2,d:4},def:'성간 물질 · 우주 공간의 작은 먼지 알갱이. 부딪히면 블록에 먼지를 묻혀 흐리게 만들어요.'},
   gas:{name:'기체',atk:'tackle',sz:.6,hit:{k:'rowshift'},def:'성간 물질 · 수소와 헬륨 같은 기체. 부딪히면 바람이 불어 블록 한 줄을 옆으로 밀어요.'},
   ice:{name:'얼음',atk:'tackle',sz:.6,hit:{k:'lock',kind:'ice',n:1,d:3},def:'성간 물질 · 꽁꽁 언 얼음 알갱이. 부딪히면 블록 하나를 얼려요.'},
-  nebula:{name:'성운',atk:'cloud',sz:1.05,hit:{k:'lock',kind:'cloud',n:2,d:Infinity},def:'성간 물질이 모여 구름처럼 보이는 천체. 구름 덩어리를 붙여요. 바로 옆 블록을 터뜨리면 떨어져요.'},
+  nebula:{name:'성운',atk:'cloud',sz:1.05,hit:{k:'lock',kind:'cloud',frac:.2,d:4},def:'성간 물질이 모여 구름처럼 보이는 천체. 구름 덩어리로 퍼즐의 20%를 4초 동안 마비시켜요.'},
   star:{name:'별',atk:'star',sz:.55,col:'#ffe27a',hit:{k:'lock',kind:'para',n:1,d:3},def:'스스로 빛을 내는 천체'},
   bstar:{name:'젊은 별',atk:'star',sz:.55,col:'#8fc0ff',hit:{k:'lock',kind:'para',n:1,d:3},def:'푸른 빛을 띠는 젊은 별'},
   rstar:{name:'늙은 별',atk:'star',sz:.55,col:'#ff8a62',hit:{k:'lock',kind:'para',n:1,d:3},def:'붉은 빛을 띠는 늙은 별'},
@@ -992,7 +994,7 @@ class Battle{
     this.flash={col:[255,40,70],a:Math.min(.45,.15+dmg/this.maxHp*2)};
     if(e){const [ex,ey]=this.ePos(e);const d=Math.hypot(hx-ex,hy-ey)||1;this.hk[0]+=(hx-ex)/d*18;this.hk[1]+=(hy-ey)/d*18;this.applyHitFx(e);}
     this.updBars();if(this.hp<=0){this.hp=0;this.lose();}}
-  applyHitFx(e){const h=e.def.hit;if(!h)return;const n=this.cnt(h.n,e),d=this.dur(h.d,e);
+  applyHitFx(e){const h=e.def.hit;if(!h)return;const n=this.cnt(h.frac?this.pz.N*this.pz.N*h.frac:h.n,e),d=this.dur(h.d,e);
     if(h.k==='fog')this.pz.fogCells(this.pz.randomCells(n,b=>b.fog<=0),d);else if(h.k==='lock')this.pz.lockCells(this.pz.randomCells(n,b=>b.lock<=0&&!b.sp),h.kind,d);else if(h.k==='shuffle')this.pz.shuffleSome(n);else if(h.k==='rowshift'){this.pz.shiftRow();this.text('바람이 분다!',...this.ePos(e),'#d8ccff',.85);}else if(h.k==='mirror'){this.pz.mirrorRow();}else if(h.k==='transform')this.pz.transform(n);}
   /* ---- 특수 효과 ---- */
   specialOpen(e){const N=this.pz.N;const n=this.cnt(N*N*.15,e),d=this.dur(4,e);const [x,y]=this.ePos(e);
